@@ -91,7 +91,7 @@ body.floating { background:transparent; color-scheme:dark; overflow:hidden }
 <section><form id="filters"><label>开始时间（北京时间）<span class="stamp"><input id="start" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="YYYY/MM/DD HH:MM:SS" title="例：2026/11/01 11:00:23，秒可省略"><button type="button" class="calBtn" data-target="start" title="选择日期" aria-label="选择日期">▦</button></span></label><label>截止时间（北京时间，不含）<span class="stamp"><input id="end" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="YYYY/MM/DD HH:MM:SS" title="例：2026/11/24 12:30:00，秒可省略"><button type="button" class="calBtn" data-target="end" title="选择日期" aria-label="选择日期">▦</button></span></label><button type="submit">应用时段</button><button type="button" id="today">今天</button><button type="button" id="all">全部时间</button><button type="button" id="reload">刷新数据</button></form><p id="range"></p><div id="msg" role="status"></div></section>
 <div class="stats"><div>累计 token<b id="total">—</b></div><div>模型响应数<b id="count">—</b></div><div>按量参考价值 · USD<b id="cost">—</b></div></div>
 <section><h2>模型使用明细</h2><div class="scroll"><table><thead><tr><th>模型</th><th>用量占比</th><th>响应</th><th>输入</th><th>输出</th><th>缓存读</th><th>缓存写</th><th>估算 USD</th></tr></thead><tbody id="usage"></tbody></table></div></section>
-<details><summary>模型价格与计算口径</summary><p>2026-11-24 核对 · 全球标准在线推理参考价，单位为美元 / 百万 token。用本表费率重估所选记录。套餐内用量也计入估值，实际账单取决于套餐、超额设置与折扣。</p><div class="scroll"><table><thead><tr><th>模型</th><th>输入</th><th>输出</th><th>缓存读</th></tr></thead><tbody id="prices"></tbody></table></div><p>Carbon、Argon 按响应日期估价。按北京时间划分，2026 年 12 月 1 日前采用折后价，之后采用标准价。Google Cloud 通过抵扣额提供优惠。Flash 3.6–3.8 使用截至 12 月 31 日的公布价。Gemini 3.1 Pro 超过 20 万输入 token 使用长上下文费率。Orchestrator 按记录中的实际执行模型计量。缓存写入期限未知时不估算该响应价格。</p><a href="https://cloud.google.com/model-garden/pricing">Google 模型定价</a> · <a href="https://docs.cloud.google.com/gemini/enterprise/docs/quotas-and-pay-as-you-go-usage">Claude 参考价</a> · <a href="https://antigravity.google/docs/plans">套餐与额度</a></details></main>
+<details><summary>模型价格与计算口径</summary><p>2026-12-19 核对 · 全球标准在线推理参考价，单位为美元 / 百万 token。按响应时间估算，Helium 包含 gemini-helium 和 gemini-4-helium。套餐内用量也计入估值，实际账单取决于套餐、超额设置与折扣。</p><div class="scroll"><table><thead><tr><th>模型</th><th>输入</th><th>输出</th><th>缓存读</th></tr></thead><tbody id="prices"></tbody></table></div><p>Carbon、Argon 按响应日期估价。按北京时间划分，2026 年 12 月 1 日前采用折后价，之后采用标准价。Google Cloud 通过抵扣额提供优惠。Flash 3.6–3.8 使用截至 12 月 31 日的公布价。Gemini 3.1 Pro 超过 20 万输入 token 使用长上下文费率。Orchestrator 按记录中的实际执行模型计量。缓存写入期限未知时不估算该响应价格。</p><a href="https://cloud.google.com/model-garden/pricing">Google 模型定价</a> · <a href="https://docs.cloud.google.com/gemini/enterprise/docs/quotas-and-pay-as-you-go-usage">Claude 参考价</a> · <a href="https://antigravity.google/docs/plans">套餐与额度</a></details></main>
 <script>
 const el=id=>document.getElementById(id);
 const stamp=v=>v?v.replace('T',' ').replaceAll('-','/'):'';
@@ -112,13 +112,17 @@ document.addEventListener('change',e=>{
  if(value!==null)e.target.value=stamp(value);
 });
 const rates={
-'gemini-4-neon':[3,15,.15],'gemini-4-carbon':[4,20,.2],'gemini-4-argon':[4,20,.2],'gemini-4-hydrogen':[1.5,7.5,.075],
+'gemini-4-neon':[3,15,.15],'gemini-4-carbon':[4,20,.2],'gemini-4-helium':[1.5,7.5,.075],'gemini-4-argon':[4,20,.2],'gemini-4-hydrogen':[1.5,7.5,.075],
 'gemini-3.8-flash':[.75,3.75,.075],'gemini-3.7-flash':[.75,3.75,.075],'gemini-3.6-flash':[.75,3.75,.075],'gemini-3.1-pro':[2,12,.2],
 'gpt-oss-120b':[.09,.36,null],'claude-opus-5-5':[4,20,.2],'claude-sonnet-5-5':[2,10,.2],'claude-opus-4-6':[5,25,.5],'claude-sonnet-4-6':[3,15,.3]};
 function tableRow(table,values){
  const row=el(table).insertRow();
  for(const v of values) row.insertCell().textContent=v;
  return row;
+}
+function modelName(raw){
+ const name=raw.replace(/-(high|medium|low|xhigh)$/,'');
+ return name.replace(/^gemini-(?:4-)?(carbon|helium)(?:-tiered)?(?:-minimal)?$/, 'gemini-4-$1');
 }
 const discounted = new Set(['gemini-4-carbon','gemini-4-argon']);
 const december = Date.parse('2026-12-01T00:00:00+08:00') / 1000;
@@ -217,7 +221,7 @@ function render(){
  const byThread=floating && el("groupBy")?.value==="thread";
  for(const [time,raw,i,o,r,w,t,thread] of data.rows){
   if(time<from || time>=to || (floating && time>Date.now()/1000)) continue;
-  const name=raw.replace(/-(high|medium|low|xhigh)$/,'');
+  const name=modelName(raw);
   const key=byThread?thread:name;
   const g=groups.get(key)||{n:0,i:0,o:0,r:0,w:0,t:0,total:0,cost:0,missing:0};
   const tokens=i+o+r+w;
