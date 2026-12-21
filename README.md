@@ -1,6 +1,6 @@
 # Antigravity Usage
 
-macOS 桌面悬浮球，按所选开始时间统计 Antigravity 和 Codex 的本机 token 用量和美元估值。按住球体可以拖动，单击直接打开用量排行。悬浮球每 5 秒更新一次。
+macOS 桌面悬浮球，按所选开始时间统计 Antigravity、Codex 和 DeepSeek Harness 的本机 token 用量和美元估值。按住球体可以拖动，单击直接打开用量排行。悬浮球每 5 秒更新一次。
 
 ## 安装
 
@@ -10,11 +10,15 @@ macOS 桌面悬浮球，按所选开始时间统计 Antigravity 和 Codex 的本
 
 单击悬浮球，可以按模型或会话标题查看 USD 和 token 排行。可通过日历或手动输入设置统计时段，查看输入、输出、思考、缓存和总 token，以及缓存读取命中率。拖动标题区域可独立移动面板。
 
-应用运行时，打开 [本机用量面板](http://127.0.0.1:18742/) 即可按北京时间筛选并查看各模型明细。程序只读本机 Antigravity 会话库中的用量元数据。多账号共用同一套本地记录，切换账号时可以在悬浮球设置新的统计起点。金额为按模型价格换算的参考值，实际扣款请查阅账号账单。
+应用运行时，打开 [本机用量面板](http://127.0.0.1:18742/) 即可按北京时间筛选并查看各模型明细。程序只读本机 Antigravity 会话库、Codex rollout 和 DeepSeek Harness 会话日志中的用量元数据。多账号共用同一套本地记录，切换账号时可以在悬浮球设置新的统计起点。金额为按模型价格换算的参考值，实际扣款请查阅账号账单。
 
 ## Codex 用量
 
-程序也会读取 `~/.codex/sessions/` 与 `~/.codex/archived_sessions/` 下的 rollout 记录，把 Codex 线程合并到同一套统计和「按聊天线程」排行中。线程标题和模型信息来自 `~/.codex/state_5.sqlite`。压缩的 `.jsonl.zst` 历史会话需要系统安装 `zstd`；解析结果会缓存到 `~/Library/Caches/antigravity-usage/codex-v1/`，之后只增量读取变化的日志。排行面板的来源筛选可单独查看 Codex 或 Antigravity。Codex 模型按 OpenAI 官方标准价折算，长上下文、DeepSeek Flash 高峰/空闲价和 `codex-auto-review` 免费规则见面板内的价格说明。
+程序也会读取 `~/.codex/sessions/` 与 `~/.codex/archived_sessions/` 下的 rollout 记录，把 Codex 线程合并到同一套统计和「按聊天线程」排行中。线程标题和模型信息来自 `~/.codex/state_5.sqlite`。压缩的 `.jsonl.zst` 历史会话需要系统安装 `zstd`；解析结果会缓存到 `~/Library/Caches/antigravity-usage/codex-v1/`，之后只增量读取变化的日志。排行面板的来源筛选可单独查看 Codex、Antigravity 或 DeepSeek；按聊天线程显示时标题前会标注来源，例如 `Codex · 线程标题`。Codex 的 Guardian review 线程（包括 `codex-auto-review`）会自动忽略，不参与统计。Codex 模型按 OpenAI 官方标准价折算，长上下文和 DeepSeek 模型高峰/空闲价见面板内的价格说明。
+
+## DeepSeek Harness 用量
+
+程序也会读取 `~/.dsh/sessions/` 下的 `session.vN.jsonl.zstd`（兼容更早的 `session.jsonl.zstd`），按每条 `assistant/message` 的 token 用量计入同一套统计和线程排行。线程标题和模型信息来自 `~/.dsh/storages/session_projcache/sessions/`。Harness 使用 `zstd` 压缩会话日志；会话文件变化时会重新读取对应线程，未找到日志的线程则使用 Harness 的摘要缓存汇总，时间按最后活动时间归属。DeepSeek Flash 和 DeepSeek V4 Pro 使用官方峰谷价，其他模型按面板内的价格说明处理。
 
 ## 从源码运行
 

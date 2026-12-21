@@ -1,4 +1,4 @@
-"""Local Antigravity and Codex usage dashboard. Python standard library only."""
+"""Local Antigravity, Codex and DeepSeek usage dashboard. Python standard library only."""
 import json
 import math
 import re
@@ -12,12 +12,14 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qs, urlparse
 
 from codex_usage import CodexIndex
+from deepseek_usage import DeepSeekIndex
 
 ROOT = Path.home() / ".gemini/antigravity/conversations"
 PORT = 18742
 cache = {}
 title_cache = {}
 codex_index = None
+deepseek_index = None
 
 
 def varint(data, offset):
@@ -167,6 +169,16 @@ def _codex_snapshot(start, end):
         return {"rows": [], "titles": {}, "threads": 0, "issues": [f"Codex 用量读取失败：{error}"]}
 
 
+def _deepseek_snapshot(start, end):
+    global deepseek_index
+    try:
+        if deepseek_index is None:
+            deepseek_index = DeepSeekIndex()
+        return deepseek_index.snapshot(start, end)
+    except Exception as error:
+        return {"rows": [], "titles": {}, "threads": 0, "issues": [f"DeepSeek 用量读取失败：{error}"]}
+
+
 def snapshot(start=None, end=None):
     rows, issues = [], []
     paths = set(ROOT.glob("*.db"))
@@ -200,12 +212,28 @@ def snapshot(start=None, end=None):
     except (sqlite3.Error, OSError):
         if paths:
             issues.append("线程标题暂时无法更新")
-    titles = title_cache.get(summary, (None, {}))[1]
+    titles = dict(title_cache.get(summary, (None, {}))[1])
+    sources = {key: "antigravity" for key in titles}
+    sources.update({path.stem: "antigravity" for path in paths})
     codex = _codex_snapshot(start, end)
     rows.extend(codex["rows"])
-    titles = dict(titles, **codex["titles"])
+    titles.update(codex["titles"])
+    sources.update({key: "codex" for key in codex["titles"]})
     issues.extend(codex["issues"])
-    return dict(rows=rows, titles=titles, databases=len(paths), issues=issues, codexThreads=codex["threads"])
+    deepseek = _deepseek_snapshot(start, end)
+    rows.extend(deepseek["rows"])
+    titles.update(deepseek["titles"])
+    sources.update({key: "deepseek" for key in deepseek["titles"]})
+    issues.extend(deepseek["issues"])
+    return dict(
+        rows=rows,
+        titles=titles,
+        databases=len(paths),
+        issues=issues,
+        codexThreads=codex["threads"],
+        deepseekThreads=deepseek["threads"],
+        sources=sources,
+    )
 
 
 class Handler(BaseHTTPRequestHandler):

@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Antigravity + Codex 用量</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Antigravity + Codex + DeepSeek 用量</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f5f0;color:#192d29;font:15px Inter,-apple-system,"PingFang SC",sans-serif}main{max-width:1180px;margin:auto;padding:54px 5vw}header,section,details{margin-bottom:22px}h1{letter-spacing:-2px;font-size:clamp(32px,5vw,56px);margin:4px 0 12px}p,label,small{color:#566960}section,details{background:white;border:1px solid #d9dfd7;border-radius:16px;padding:24px}form,.stats{display:flex;gap:18px;flex-wrap:wrap;align-items:end}label{display:grid;gap:6px}input,button{font:inherit;border:1px solid #abbdb3;border-radius:8px;padding:9px;background:white;color:inherit}button{cursor:pointer;background:#184e42;color:white}.stats{padding:24px;background:#193f36;color:#fff;border-radius:16px;margin:20px 0}.stats div{flex:1;min-width:130px}.stats b{display:block;font-size:clamp(20px,3vw,34px);margin-top:5px}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:12px 8px;border-bottom:1px solid #e1e7e2}th{font-size:13px;color:#5a6c62}th:first-child,td:first-child{text-align:left}h2{font-size:21px;margin:0 0 12px}summary{cursor:pointer;font-weight:650}a{color:#176353}#msg{color:#8d401d}meter{width:72px;accent-color:#388771}
 .stamp{display:flex;gap:6px;align-items:stretch;min-width:0}
@@ -87,11 +87,11 @@ body.floating { background:transparent; color-scheme:dark; overflow:hidden }
 #rankPanel output{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin:8px 0 6px}
 #rankPanel output strong{font-size:32px;letter-spacing:-1.4px;font-weight:500;color:#c3f3e5}
 #rankPanel output small{color:#a7b9c6;font-size:14px}
-</style><main><header><h1>Antigravity + Codex 用量</h1><p id="status">正在读取本机会话…</p></header>
+</style><main><header><h1>Antigravity + Codex + DeepSeek 用量</h1><p id="status">正在读取本机会话…</p></header>
 <section><form id="filters"><label>开始时间（北京时间）<span class="stamp"><input id="start" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="YYYY/MM/DD HH:MM:SS" title="例：2026/11/01 11:00:23，秒可省略"><button type="button" class="calBtn" data-target="start" title="选择日期" aria-label="选择日期">▦</button></span></label><label>截止时间（北京时间，不含）<span class="stamp"><input id="end" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="YYYY/MM/DD HH:MM:SS" title="例：2026/11/24 12:30:00，秒可省略"><button type="button" class="calBtn" data-target="end" title="选择日期" aria-label="选择日期">▦</button></span></label><button type="submit">应用时段</button><button type="button" id="today">今天</button><button type="button" id="all">全部时间</button><button type="button" id="reload">刷新数据</button></form><p id="range"></p><div id="msg" role="status"></div></section>
 <div class="stats"><div>累计 token<b id="total">—</b></div><div>模型响应数<b id="count">—</b></div><div>按量参考价值 · USD<b id="cost">—</b></div></div>
 <section><h2>模型使用明细</h2><div class="scroll"><table><thead><tr><th>模型</th><th>用量占比</th><th>响应</th><th>输入</th><th>输出</th><th>缓存读</th><th>缓存写</th><th>估算 USD</th></tr></thead><tbody id="usage"></tbody></table></div></section>
-<details><summary>模型价格与计算口径</summary><p>2026-12-21 核对 · 全球标准在线推理参考价，单位为美元 / 百万 token。按响应时间估算，Helium 包含 gemini-helium 和 gemini-4-helium。套餐内用量也计入估值，实际账单取决于套餐、超额设置与折扣。OpenAI / Codex 模型在单次输入超过 272K token 时按长上下文费率；DeepSeek Flash 分高峰和空闲，空闲按高峰 5 折（周末及工作日北京时间 9–12、14–18 点之外，未扣法定节假日）；codex-auto-review 在 ChatGPT 登录下免费，按 $0 计。</p><div class="scroll"><table><thead><tr><th>模型</th><th>输入</th><th>输出</th><th>缓存读</th></tr></thead><tbody id="prices"></tbody></table></div><p>Carbon、Argon 按响应日期估价。按北京时间划分，2026 年 12 月 1 日前采用折后价，之后采用标准价。Google Cloud 通过抵扣额提供优惠。Flash 3.6–3.8 使用截至 12 月 31 日的公布价。Gemini 3.1 Pro 超过 20 万输入 token 使用长上下文费率。Orchestrator 按记录中的实际执行模型计量。缓存写入期限未知时不估算该响应价格。</p><a href="https://cloud.google.com/model-garden/pricing">Google 模型定价</a> · <a href="https://docs.cloud.google.com/gemini/enterprise/docs/quotas-and-pay-as-you-go-usage">Claude 参考价</a> · <a href="https://antigravity.google/docs/plans">套餐与额度</a> · <a href="https://developers.openai.com/api/docs/pricing">OpenAI 模型定价</a> · <a href="https://api-docs.deepseek.com/quick_start/pricing/">DeepSeek 模型定价</a></details></main>
+<details><summary>模型价格与计算口径</summary><p>2026-12-21 核对 · 全球标准在线推理参考价，单位为美元 / 百万 token。按响应时间估算，Helium 包含 gemini-helium 和 gemini-4-helium。套餐内用量也计入估值，实际账单取决于套餐、超额设置与折扣。OpenAI / Codex 模型在单次输入超过 272K token 时按长上下文费率；DeepSeek 模型分高峰和空闲，空闲按高峰 5 折（周末及工作日北京时间 9–12、14–18 点之外，未扣法定节假日）；Codex 的 Guardian review 线程会自动忽略，不加入统计。</p><div class="scroll"><table><thead><tr><th>模型</th><th>输入</th><th>输出</th><th>缓存读</th></tr></thead><tbody id="prices"></tbody></table></div><p>Carbon、Argon 按响应日期估价。按北京时间划分，2026 年 12 月 1 日前采用折后价，之后采用标准价。Google Cloud 通过抵扣额提供优惠。Flash 3.6–3.8 使用截至 12 月 31 日的公布价。Gemini 3.1 Pro 超过 20 万输入 token 使用长上下文费率。Orchestrator 按记录中的实际执行模型计量。缓存写入期限未知时不估算该响应价格。</p><a href="https://cloud.google.com/model-garden/pricing">Google 模型定价</a> · <a href="https://docs.cloud.google.com/gemini/enterprise/docs/quotas-and-pay-as-you-go-usage">Claude 参考价</a> · <a href="https://antigravity.google/docs/plans">套餐与额度</a> · <a href="https://developers.openai.com/api/docs/pricing">OpenAI 模型定价</a> · <a href="https://api-docs.deepseek.com/quick_start/pricing/">DeepSeek 模型定价</a></details></main>
 <script>
 const el=id=>document.getElementById(id);
 const stamp=v=>v?v.replace('T',' ').replaceAll('-','/'):'';
@@ -127,19 +127,21 @@ const rates={
 'gpt-6.3-astra':[8,40,.4],'gpt-6.2-astra':[8,40,.4],'gpt-6.2-sol':[2,10,.1],'gpt-6.1-terra':[1,5,.05],'gpt-6.1-sol':[2,10,.1],
 'gpt-6-astra':[10,50,1],'gpt-6-sol':[2,10,.2],'gpt-6-luna':[.1,.5,.01],'gpt-5.6-sol':[5,30,.5],'gpt-5.6-terra':[2,12,.2],
 'gpt-5.6-luna':[.2,1.2,.02],'gpt-5.5':[5,30,.5],'gpt-5.4':[2.5,15,.25],'gpt-5.3-codex':[1.75,14,.175],'gpt-5-codex':[1.25,10,.125],
-'deepseek-flash':[.3,1.2,.006],'codex-auto-review':[0,0,0]};
+'deepseek-flash':[.3,1.2,.006],'deepseek-v4-pro':[1.32,3.96,.044]};
 const longRates={
 'gpt-6.3-astra':[16,60,.8],'gpt-6.2-astra':[16,60,.8],'gpt-6.2-sol':[4,15,.2],'gpt-6.1-terra':[2,7.5,.1],'gpt-6.1-sol':[4,15,.2],
 'gpt-6-astra':[20,75,2],'gpt-6-sol':[4,15,.4],'gpt-6-luna':[.2,.75,.02],'gpt-5.6-sol':[10,45,1],'gpt-5.6-terra':[4,18,.4],
 'gpt-5.6-luna':[.4,1.8,.04],'gpt-5.5':[10,45,1],'gpt-5.4':[5,22.5,.5]};
-function deepseekRate(time){
+function deepseekRate(name,time){
  const date=new Date(time*1000),day=date.getUTCDay(),hour=date.getUTCHours();
  const peak=day>=1&&day<=5&&((hour>=1&&hour<4)||(hour>=6&&hour<10));
- const base=rates['deepseek-flash'];
+ const base=rates[name];
  return peak?base:base.map(value=>value/2);
 }
+const sourceLabels={antigravity:'Antigravity',codex:'Codex',deepseek:'DeepSeek',pi:'Pi'};
+function sourceName(source){return sourceLabels[source]||source;}
 function sourceOf(thread){
- return /^c\d+$/.test(String(thread))?'codex':'antigravity';
+ return (data.sources&&data.sources[String(thread)])||(/^c\d+$/.test(String(thread))?'codex':/^d\d+$/.test(String(thread))?'deepseek':'antigravity');
 }
 function tableRow(table,values){
  const row=el(table).insertRow();
@@ -148,14 +150,15 @@ function tableRow(table,values){
 }
 function modelName(raw){
  const name=raw.replace(/-(high|medium|low|xhigh)$/,'');
- return name.replace(/^gemini-(?:4-)?(carbon|helium)(?:-tiered)?(?:-minimal)?$/, 'gemini-4-$1');
+ const normalized=name.replace(/^gemini-(?:4-)?(carbon|helium)(?:-tiered)?(?:-minimal)?$/, 'gemini-4-$1');
+ return normalized.replace(/^deepseek-v4-flash$/,'deepseek-flash');
 }
 const discounted = new Set(['gemini-4-carbon','gemini-4-argon']);
 const december = Date.parse('2026-12-01T00:00:00+08:00') / 1000;
 for(const [name,rate] of Object.entries(rates)){
- if(name==='deepseek-flash'){
-  tableRow('prices',['deepseek-flash（高峰）',...rate.map(x=>x??"未公布")]);
-  tableRow('prices',['deepseek-flash（空闲）',...rate.map(x=>x/2)]);
+ if(name==='deepseek-flash'||name==='deepseek-v4-pro'){
+  tableRow('prices',[name+'（高峰）',...rate.map(x=>x??"未公布")]);
+  tableRow('prices',[name+'（空闲）',...rate.map(x=>x/2)]);
   continue;
  }
  if(discounted.has(name)) tableRow('prices',[name+'（至 11 月 30 日）',2,10,.1]);
@@ -262,7 +265,7 @@ function render(){
   g.n++;g.i+=i;g.o+=o;g.r+=r;g.w+=w;g.t+=t;g.total+=tokens;count++;total+=tokens;
   sumIn+=i;sumOut+=Math.max(0,o-t);sumThink+=t;sumCache+=r+w;sumRead+=r;
   let rate=rates[name];
-  if(name==='deepseek-flash') rate=deepseekRate(time);
+  if(name==='deepseek-flash'||name==='deepseek-v4-pro') rate=deepseekRate(name,time);
   if(discounted.has(name) && time<december) rate=[2,10,.1];
   if(name==='gemini-3.1-pro' && i+r+w>200000) rate=[4,18,.4];
   if(longRates[name] && i+r+w>272000) rate=longRates[name];
@@ -282,7 +285,8 @@ function render(){
   const metric=el('sortBy').value;
   el('rankRows').replaceChildren();
   for(const [id,g] of [...groups].sort((a,b)=>b[1][metric]-a[1][metric])){
-   const label=byThread?(data.titles?.[id] || '未命名线程 · '+String(id).slice(0,8)):id;
+   const title=byThread?(data.titles?.[id] || '未命名线程 · '+String(id).slice(0,8)):id;
+   const label=byThread?sourceName(sourceOf(id))+' · '+title:title;
    const rankRow=tableRow('rankRows',[label,g.n===g.missing?'待定价':'$'+g.cost.toFixed(4)+(g.missing?'*':''),fmtToken(g.i),fmtToken(Math.max(0,g.o-g.t)),fmtToken(g.t),fmtToken(g.r+g.w),pct(g.r,g.i+g.r+g.w),fmtToken(g.total)]);
    rankRow.cells[0].title=label;rankRow.cells[7].title=fmt(g.total)+' token';
    rankRow.cells[2].title=fmt(g.i)+' 输入 token';
@@ -311,7 +315,7 @@ async function load(){
  const res=await fetch(usageUrl(rangeStart,rangeEnd));if(!res.ok) throw Error(res.status);
  const next=await res.json();
  if(request!==loadRequest)return;
- data=next;render();el('status').textContent='本机 · '+data.databases+' 个 Antigravity 会话库'+(data.codexThreads?' · '+data.codexThreads+' 个 Codex 线程':'')+' · '+new Date().toLocaleTimeString()+' 更新';
+ data=next;render();el('status').textContent='本机 · '+data.databases+' 个 Antigravity 会话库'+(data.codexThreads?' · '+data.codexThreads+' 个 Codex 线程':'')+(data.deepseekThreads?' · '+data.deepseekThreads+' 个 DeepSeek 线程':'')+' · '+new Date().toLocaleTimeString()+' 更新';
  }catch(error){if(request===loadRequest)el('status').textContent='读取失败，请检查本机服务后刷新。'}
 }
 el('filters').onsubmit=event=>{
@@ -341,7 +345,7 @@ if(floating){
   <button type="button" id="openRank">展开用量排行 ↗</button><footer><button type="button" id="now">从现在开始</button><button type="submit">保存</button></footer></form>
   <div id="rankPanel"><div id="dust" aria-hidden="true"></div><header><h2>用量排行</h2><span class="headActions"><button id="openSettings">设置</button><button id="closeRank">收起</button></span></header>
   <form id="period"><label>开始 · 北京时间<span class="stamp"><input id="rankStart" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="YYYY/MM/DD HH:MM:SS" title="例：2026/11/01 11:00:23" required><button type="button" class="calBtn" data-target="rankStart" title="选择日期" aria-label="选择日期">▦</button></span></label><label>截止 · 留空持续统计<span class="stamp"><input id="until" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="YYYY/MM/DD HH:MM:SS" title="例：2026/11/24 12:30:00，留空表示持续统计"><button type="button" class="calBtn" data-target="until" title="选择日期" aria-label="选择日期">▦</button></span></label><button>应用</button></form>
-  <output id="rankTotal"><strong id="rankUsd"></strong><small id="rankTokens"></small></output><div id="rankSplit"></div><nav><select id="groupBy" aria-label="分组"><option value="model">按模型</option><option value="thread">按聊天线程</option></select><select id="sourceBy" aria-label="来源"><option value="all">全部来源</option><option value="antigravity">Antigravity</option><option value="codex">Codex</option></select><select id="sortBy" aria-label="排序"><option value="cost">按 USD 从高到低</option><option value="total">按 token 从高到低</option></select></nav><div id="ranknote"></div>
+  <output id="rankTotal"><strong id="rankUsd"></strong><small id="rankTokens"></small></output><div id="rankSplit"></div><nav><select id="groupBy" aria-label="分组"><option value="model">按模型</option><option value="thread">按聊天线程</option></select><select id="sourceBy" aria-label="来源"><option value="all">全部来源</option><option value="antigravity">Antigravity</option><option value="codex">Codex</option><option value="deepseek">DeepSeek</option></select><select id="sortBy" aria-label="排序"><option value="cost">按 USD 从高到低</option><option value="total">按 token 从高到低</option></select></nav><div id="ranknote"></div>
   <div class="scroll"><table><thead><tr><th id="rankName">模型</th><th>估算 USD</th><th title="未缓存输入 token">输入</th><th title="回复 token（不含思考）">输出</th><th title="思考 token，单独计入总量">思考</th><th title="缓存读写 token">缓存</th><th title="缓存命中率 = 缓存读取 / (输入 + 缓存读写)">命中</th><th>总 token</th></tr></thead><tbody id="rankRows"></tbody></table></div></div></aside>`);
  const orbit=document.querySelector('.orbit');
  for(let i=0;i<72;i++){

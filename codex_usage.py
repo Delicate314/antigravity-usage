@@ -199,6 +199,23 @@ def _clean_title(value, limit=160):
     return text
 
 
+def _is_guardian(record):
+    """Guardian review threads are Codex safety-check traffic, not user usage."""
+    if not record:
+        return False
+    markers = " ".join(
+        str(record.get(key) or "")
+        for key in ("source", "thread_source", "originator", "agent_role", "agent_nickname")
+    ).lower()
+    if "guardian" in markers:
+        return True
+    name = " ".join(str(record.get("name") or "").split()).lower()
+    title = " ".join(str(record.get("title") or "").split()).lower()
+    if name == "guardian review" or title == "guardian review":
+        return True
+    return record.get("model") == "codex-auto-review"
+
+
 class CodexIndex:
     """Incremental, read-only index of local Codex rollout usage."""
 
@@ -553,7 +570,22 @@ class CodexIndex:
                 columns = {row[1] for row in db.execute("PRAGMA table_info(threads)")}
                 if "id" not in columns:
                     return {}
-                wanted = [column for column in ("id", "name", "title", "model", "tokens_used") if column in columns]
+                wanted = [
+                    column
+                    for column in (
+                        "id",
+                        "name",
+                        "title",
+                        "model",
+                        "tokens_used",
+                        "source",
+                        "thread_source",
+                        "originator",
+                        "agent_role",
+                        "agent_nickname",
+                    )
+                    if column in columns
+                ]
                 query = "SELECT " + ", ".join(wanted) + " FROM threads"
                 meta = {}
                 for values in db.execute(query):
@@ -571,16 +603,18 @@ class CodexIndex:
         """Return usage rows, thread titles and diagnostics for a time range."""
         self.sync()
         meta = self._read_meta()
-        keys = {tid: f"c{index}" for index, tid in enumerate(sorted(self.threads))}
+        visible = [tid for tid in sorted(self.threads) if not _is_guardian(meta.get(tid, {}))]
+        keys = {tid: f"c{index}" for index, tid in enumerate(visible)}
         titles = {}
         rows = []
-        for tid, entry in self.threads.items():
+        for tid in visible:
+            entry = self.threads[tid]
             key = keys[tid]
             record = meta.get(tid) or {}
             label = _clean_title(record.get("name") or record.get("title"))
             if not label:
                 label = f"线程 {tid[:8]}"
-            titles[key] = "Codex · " + label
+            titles[key] = label
             all_rows = entry["rows"]
             if start is None:
                 low = 0
@@ -599,6 +633,6 @@ class CodexIndex:
         return {
             "rows": rows,
             "titles": titles,
-            "threads": len(self.threads),
+            "threads": len(visible),
             "issues": list(self.issues),
         }
