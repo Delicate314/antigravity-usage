@@ -1,5 +1,6 @@
-"""Local Antigravity usage dashboard. Python standard library only."""
+"""Local Antigravity and Codex usage dashboard. Python standard library only."""
 import json
+import math
 import re
 import sqlite3
 import shutil
@@ -8,11 +9,15 @@ import webbrowser
 from contextlib import closing
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from urllib.parse import parse_qs, urlparse
+
+from codex_usage import CodexIndex
 
 ROOT = Path.home() / ".gemini/antigravity/conversations"
 PORT = 18742
 cache = {}
 title_cache = {}
+codex_index = None
 
 
 def varint(data, offset):
@@ -141,7 +146,28 @@ def refresh_db(path, before, reader=read_db):
             return reader(copy, immutable=True)
 
 
-def snapshot():
+def _query_time(query, name):
+    values = query.get(name)
+    if not values:
+        return None
+    try:
+        value = float(values[0])
+    except (TypeError, ValueError):
+        return None
+    return value if math.isfinite(value) else None
+
+
+def _codex_snapshot(start, end):
+    global codex_index
+    try:
+        if codex_index is None:
+            codex_index = CodexIndex()
+        return codex_index.snapshot(start, end)
+    except Exception as error:
+        return {"rows": [], "titles": {}, "threads": 0, "issues": [f"Codex 用量读取失败：{error}"]}
+
+
+def snapshot(start=None, end=None):
     rows, issues = [], []
     paths = set(ROOT.glob("*.db"))
     for old in cache.keys() - paths:
@@ -155,7 +181,13 @@ def snapshot():
         except (OSError, sqlite3.Error) as error:
             issues.append(f"{path.stem} 读取失败：{error}")
         if path in cache:
-            rows.extend(row + [path.stem] for row in cache[path][1])
+            for row in cache[path][1]:
+                timestamp = row[0]
+                if start is not None and timestamp < start:
+                    continue
+                if end is not None and timestamp >= end:
+                    continue
+                rows.append(row + [path.stem])
             if cache[path][2]:
                 issues.append(f"{cache[path][2]} 条记录解析失败")
         else:
@@ -169,18 +201,24 @@ def snapshot():
         if paths:
             issues.append("线程标题暂时无法更新")
     titles = title_cache.get(summary, (None, {}))[1]
-    return dict(rows=rows, titles=titles, databases=len(paths), issues=issues)
+    codex = _codex_snapshot(start, end)
+    rows.extend(codex["rows"])
+    titles = dict(titles, **codex["titles"])
+    issues.extend(codex["issues"])
+    return dict(rows=rows, titles=titles, databases=len(paths), issues=issues, codexThreads=codex["threads"])
 
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.headers.get("Host") not in (f"127.0.0.1:{PORT}", f"localhost:{PORT}"):
             return self.send_error(403)
-        if self.path == "/":
+        parsed = urlparse(self.path)
+        if parsed.path == "/":
             data = Path(__file__).with_name("index.html").read_bytes()
             mime = "text/html"
-        elif self.path == "/usage.json":
-            data = json.dumps(snapshot()).encode()
+        elif parsed.path == "/usage.json":
+            query = parse_qs(parsed.query)
+            data = json.dumps(snapshot(_query_time(query, "start"), _query_time(query, "end"))).encode()
             mime = "application/json"
         else:
             return self.send_error(404)
