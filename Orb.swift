@@ -117,7 +117,7 @@ class Orb: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigation
         panel.minSize = NSSize(width:560,height:340)
         panel.isReleasedWhenClosed = false
         panel.level = .floating
-        panel.hidesOnDeactivate = false
+        panel.hidesOnDeactivate = true
         panel.collectionBehavior = [.canJoinAllSpaces,.fullScreenAuxiliary]
         let left = window.frame.minX - panel.frame.width - 8
         let x = left >= bounds.minX ? left : window.frame.maxX + 8
@@ -164,6 +164,7 @@ class Orb: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigation
         if action != "collapse" { NSApp.activate(ignoringOtherApps:true);window.makeKeyAndOrderFront(nil) }
     }
     func applicationDidResignActive(_ notification: Notification) {
+        rankPanel?.orderOut(nil)
         guard settingsOpen else { return }
         self.web.evaluateJavaScript("expand(false)")
     }
