@@ -1,4 +1,4 @@
-"""Local Antigravity, Codex and DeepSeek usage dashboard. Python standard library only."""
+"""Local Antigravity, Codex, DeepSeek and Pi usage dashboard. Python standard library only."""
 import json
 import math
 import re
@@ -13,6 +13,7 @@ from urllib.parse import parse_qs, urlparse
 
 from codex_usage import CodexIndex
 from deepseek_usage import DeepSeekIndex
+from pi_usage import PiIndex
 
 ROOT = Path.home() / ".gemini/antigravity/conversations"
 PORT = 18742
@@ -20,6 +21,7 @@ cache = {}
 title_cache = {}
 codex_index = None
 deepseek_index = None
+pi_index = None
 
 
 def varint(data, offset):
@@ -179,6 +181,16 @@ def _deepseek_snapshot(start, end):
         return {"rows": [], "titles": {}, "threads": 0, "issues": [f"DeepSeek 用量读取失败：{error}"]}
 
 
+def _pi_snapshot(start, end):
+    global pi_index
+    try:
+        if pi_index is None:
+            pi_index = PiIndex()
+        return pi_index.snapshot(start, end)
+    except Exception as error:
+        return {"rows": [], "titles": {}, "threads": 0, "issues": [f"Pi 用量读取失败：{error}"]}
+
+
 def snapshot(start=None, end=None):
     rows, issues = [], []
     paths = set(ROOT.glob("*.db"))
@@ -225,6 +237,11 @@ def snapshot(start=None, end=None):
     titles.update(deepseek["titles"])
     sources.update({key: "deepseek" for key in deepseek["titles"]})
     issues.extend(deepseek["issues"])
+    pi = _pi_snapshot(start, end)
+    rows.extend(pi["rows"])
+    titles.update(pi["titles"])
+    sources.update({key: "pi" for key in pi["titles"]})
+    issues.extend(pi["issues"])
     return dict(
         rows=rows,
         titles=titles,
@@ -232,6 +249,7 @@ def snapshot(start=None, end=None):
         issues=issues,
         codexThreads=codex["threads"],
         deepseekThreads=deepseek["threads"],
+        piThreads=pi["threads"],
         sources=sources,
     )
 

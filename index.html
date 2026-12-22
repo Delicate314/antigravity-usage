@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Antigravity + Codex + DeepSeek 用量</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AI Usage</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f5f0;color:#192d29;font:15px Inter,-apple-system,"PingFang SC",sans-serif}main{max-width:1180px;margin:auto;padding:54px 5vw}header,section,details{margin-bottom:22px}h1{letter-spacing:-2px;font-size:clamp(32px,5vw,56px);margin:4px 0 12px}p,label,small{color:#566960}section,details{background:white;border:1px solid #d9dfd7;border-radius:16px;padding:24px}form,.stats{display:flex;gap:18px;flex-wrap:wrap;align-items:end}label{display:grid;gap:6px}input,button{font:inherit;border:1px solid #abbdb3;border-radius:8px;padding:9px;background:white;color:inherit}button{cursor:pointer;background:#184e42;color:white}.stats{padding:24px;background:#193f36;color:#fff;border-radius:16px;margin:20px 0}.stats div{flex:1;min-width:130px}.stats b{display:block;font-size:clamp(20px,3vw,34px);margin-top:5px}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:12px 8px;border-bottom:1px solid #e1e7e2}th{font-size:13px;color:#5a6c62}th:first-child,td:first-child{text-align:left}h2{font-size:21px;margin:0 0 12px}summary{cursor:pointer;font-weight:650}a{color:#176353}#msg{color:#8d401d}meter{width:72px;accent-color:#388771}
 .stamp{display:flex;gap:6px;align-items:stretch;min-width:0}
@@ -87,7 +87,7 @@ body.floating { background:transparent; color-scheme:dark; overflow:hidden }
 #rankPanel output{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin:8px 0 6px}
 #rankPanel output strong{font-size:32px;letter-spacing:-1.4px;font-weight:500;color:#c3f3e5}
 #rankPanel output small{color:#a7b9c6;font-size:14px}
-</style><main><header><h1>Antigravity + Codex + DeepSeek 用量</h1><p id="status">正在读取本机会话…</p></header>
+</style><main><header><h1>AI Usage</h1><p id="status">正在读取本机会话…</p></header>
 <section><form id="filters"><label>开始时间（北京时间）<span class="stamp"><input id="start" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="YYYY/MM/DD HH:MM:SS" title="例：2026/11/01 11:00:23，秒可省略"><button type="button" class="calBtn" data-target="start" title="选择日期" aria-label="选择日期">▦</button></span></label><label>截止时间（北京时间，不含）<span class="stamp"><input id="end" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="YYYY/MM/DD HH:MM:SS" title="例：2026/11/24 12:30:00，秒可省略"><button type="button" class="calBtn" data-target="end" title="选择日期" aria-label="选择日期">▦</button></span></label><button type="submit">应用时段</button><button type="button" id="today">今天</button><button type="button" id="all">全部时间</button><button type="button" id="reload">刷新数据</button></form><p id="range"></p><div id="msg" role="status"></div></section>
 <div class="stats"><div>累计 token<b id="total">—</b></div><div>模型响应数<b id="count">—</b></div><div>按量参考价值 · USD<b id="cost">—</b></div></div>
 <section><h2>模型使用明细</h2><div class="scroll"><table><thead><tr><th>模型</th><th>用量占比</th><th>响应</th><th>输入</th><th>输出</th><th>缓存读</th><th>缓存写</th><th>估算 USD</th></tr></thead><tbody id="usage"></tbody></table></div></section>
@@ -141,7 +141,7 @@ function deepseekRate(name,time){
 const sourceLabels={antigravity:'Antigravity',codex:'Codex',deepseek:'DeepSeek',pi:'Pi'};
 function sourceName(source){return sourceLabels[source]||source;}
 function sourceOf(thread){
- return (data.sources&&data.sources[String(thread)])||(/^c\d+$/.test(String(thread))?'codex':/^d\d+$/.test(String(thread))?'deepseek':'antigravity');
+ return (data.sources&&data.sources[String(thread)])||(/^c\d+$/.test(String(thread))?'codex':/^d\d+$/.test(String(thread))?'deepseek':/^p\d+$/.test(String(thread))?'pi':'antigravity');
 }
 function tableRow(table,values){
  const row=el(table).insertRow();
@@ -315,7 +315,7 @@ async function load(){
  const res=await fetch(usageUrl(rangeStart,rangeEnd));if(!res.ok) throw Error(res.status);
  const next=await res.json();
  if(request!==loadRequest)return;
- data=next;render();el('status').textContent='本机 · '+data.databases+' 个 Antigravity 会话库'+(data.codexThreads?' · '+data.codexThreads+' 个 Codex 线程':'')+(data.deepseekThreads?' · '+data.deepseekThreads+' 个 DeepSeek 线程':'')+' · '+new Date().toLocaleTimeString()+' 更新';
+ data=next;render();el('status').textContent='本机 · '+data.databases+' 个 Antigravity 会话库'+(data.codexThreads?' · '+data.codexThreads+' 个 Codex 线程':'')+(data.deepseekThreads?' · '+data.deepseekThreads+' 个 DeepSeek 线程':'')+(data.piThreads?' · '+data.piThreads+' 个 Pi 线程':'')+' · '+new Date().toLocaleTimeString()+' 更新';
  }catch(error){if(request===loadRequest)el('status').textContent='读取失败，请检查本机服务后刷新。'}
 }
 el('filters').onsubmit=event=>{
@@ -345,7 +345,7 @@ if(floating){
   <button type="button" id="openRank">展开用量排行 ↗</button><footer><button type="button" id="now">从现在开始</button><button type="submit">保存</button></footer></form>
   <div id="rankPanel"><div id="dust" aria-hidden="true"></div><header><h2>用量排行</h2><span class="headActions"><button id="openSettings">设置</button><button id="closeRank">收起</button></span></header>
   <form id="period"><label>开始 · 北京时间<span class="stamp"><input id="rankStart" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="YYYY/MM/DD HH:MM:SS" title="例：2026/11/01 11:00:23" required><button type="button" class="calBtn" data-target="rankStart" title="选择日期" aria-label="选择日期">▦</button></span></label><label>截止 · 留空持续统计<span class="stamp"><input id="until" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="YYYY/MM/DD HH:MM:SS" title="例：2026/11/24 12:30:00，留空表示持续统计"><button type="button" class="calBtn" data-target="until" title="选择日期" aria-label="选择日期">▦</button></span></label><button>应用</button></form>
-  <output id="rankTotal"><strong id="rankUsd"></strong><small id="rankTokens"></small></output><div id="rankSplit"></div><nav><select id="groupBy" aria-label="分组"><option value="model">按模型</option><option value="thread">按聊天线程</option></select><select id="sourceBy" aria-label="来源"><option value="all">全部来源</option><option value="antigravity">Antigravity</option><option value="codex">Codex</option><option value="deepseek">DeepSeek</option></select><select id="sortBy" aria-label="排序"><option value="cost">按 USD 从高到低</option><option value="total">按 token 从高到低</option></select></nav><div id="ranknote"></div>
+  <output id="rankTotal"><strong id="rankUsd"></strong><small id="rankTokens"></small></output><div id="rankSplit"></div><nav><select id="groupBy" aria-label="分组"><option value="model">按模型</option><option value="thread">按聊天线程</option></select><select id="sourceBy" aria-label="来源"><option value="all">全部来源</option><option value="antigravity">Antigravity</option><option value="codex">Codex</option><option value="deepseek">DeepSeek</option><option value="pi">Pi</option></select><select id="sortBy" aria-label="排序"><option value="cost">按 USD 从高到低</option><option value="total">按 token 从高到低</option></select></nav><div id="ranknote"></div>
   <div class="scroll"><table><thead><tr><th id="rankName">模型</th><th>估算 USD</th><th title="未缓存输入 token">输入</th><th title="回复 token（不含思考）">输出</th><th title="思考 token，单独计入总量">思考</th><th title="缓存读写 token">缓存</th><th title="缓存命中率 = 缓存读取 / (输入 + 缓存读写)">命中</th><th>总 token</th></tr></thead><tbody id="rankRows"></tbody></table></div></div></aside>`);
  const orbit=document.querySelector('.orbit');
  for(let i=0;i<72;i++){

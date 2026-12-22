@@ -83,7 +83,7 @@ class Orb: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigation
         web.setValue(false,forKey:"drawsBackground")
         web.navigationDelegate = self
         window.contentView = web
-        window.title = "Antigravity 用量悬浮球"
+        window.title = "AI Usage 悬浮球"
         window.backgroundColor = .clear
         window.isOpaque = false
         window.hasShadow = false
@@ -110,7 +110,7 @@ class Orb: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigation
         let bounds = (window.screen ?? NSScreen.main)!.visibleFrame
         let panel = RankingPanel(contentRect: NSRect(x:0, y:0, width:min(760,bounds.width), height:min(520,bounds.height-32)),
                             styleMask:[.borderless,.resizable], backing:.buffered, defer:false)
-        panel.title = "Antigravity 用量排行"
+        panel.title = "AI Usage 排行"
         panel.isOpaque = false
         panel.backgroundColor = .clear
         panel.hasShadow = true

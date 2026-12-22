@@ -1,9 +1,10 @@
 """Read local Codex rollout metadata and expose token-usage rows.
 
 Only token counts, timestamps and model names are read from the rollout JSONL
-files.  The parser intentionally derives per-response usage from the cumulative
-``token_count`` events, because Codex's own ``threads.tokens_used`` uses that
-same cumulative counter and older rollouts predate ``token_usage_record``.
+files.  Per-response usage comes from ``last_token_usage``; the cumulative
+``total_token_usage`` is only used to skip repeated token_count events.  Forked
+Codex threads can start with the parent's cumulative counter already populated,
+so differencing cumulative counters would count inherited history as new usage.
 """
 from __future__ import annotations
 
@@ -20,8 +21,8 @@ from contextlib import closing
 from datetime import datetime
 from pathlib import Path
 
-CACHE_VERSION = 1
-CACHE_DIR = Path.home() / "Library/Caches/antigravity-usage/codex-v1"
+CACHE_VERSION = 2
+CACHE_DIR = Path.home() / "Library/Caches/antigravity-usage/codex-v2"
 ZSTD_CANDIDATES = ("/opt/homebrew/bin/zstd", "/usr/local/bin/zstd", "/usr/bin/zstd")
 TOKEN_KEYS = (
     "input_tokens",
@@ -57,8 +58,22 @@ def _parse_timestamp(value):
         return None
 
 
+def _usage_vector(usage):
+    if not isinstance(usage, dict):
+        return None
+    try:
+        vector = tuple(int(usage.get(key) or 0) for key in TOKEN_KEYS)
+    except (TypeError, ValueError):
+        return None
+    if vector[5] <= 0:
+        vector = vector[:5] + (vector[0] + vector[3],)
+    if vector[5] <= 0:
+        return None
+    return vector
+
+
 def _parse_lines(lines, model):
-    """Return cumulative token_count events and the last turn model."""
+    """Return token_count events and the last turn model."""
     events = []
     for raw in lines:
         if b"token_count" not in raw and b"turn_context" not in raw:
@@ -81,39 +96,40 @@ def _parse_lines(lines, model):
         info = payload.get("info")
         if not isinstance(info, dict):
             continue
-        usage = info.get("total_token_usage") or info.get("last_token_usage")
-        if not isinstance(usage, dict):
-            continue
-        try:
-            vector = tuple(int(usage.get(key) or 0) for key in TOKEN_KEYS)
-        except (TypeError, ValueError):
-            continue
-        if vector[5] <= 0:
-            vector = vector[:5] + (vector[0] + vector[3],)
-        if vector[5] <= 0:
+        total_usage = info.get("total_token_usage")
+        last_usage = info.get("last_token_usage")
+        total_vector = _usage_vector(total_usage)
+        last_vector = _usage_vector(last_usage)
+        if total_vector is None:
+            total_vector = last_vector
+        if total_vector is None:
             continue
         timestamp = _parse_timestamp(record.get("timestamp"))
         if timestamp is None:
             continue
-        events.append((timestamp, vector, model))
+        events.append((timestamp, total_vector, last_vector, model))
     return events, model
 
 
 def _rows_from_events(events, previous=None):
-    """Turn cumulative vectors into per-response rows and update the cursor."""
+    """Turn token_count events into per-response rows and update the cursor."""
     rows = []
-    for timestamp, vector, model in events:
+    for timestamp, total_vector, last_vector, model in events:
         if previous is not None:
-            old_total = previous[5]
-            if vector[5] < old_total:
-                delta = vector
-            elif vector[5] == old_total:
-                previous = vector
+            if total_vector[5] == previous[5]:
+                previous = total_vector
                 continue
+            if total_vector[5] > previous[5]:
+                delta = last_vector
+                if delta is None:
+                    delta = tuple(
+                        max(0, now - before)
+                        for now, before in zip(total_vector, previous)
+                    )
             else:
-                delta = tuple(max(0, now - before) for now, before in zip(vector, previous))
+                delta = last_vector if last_vector is not None else total_vector
         else:
-            delta = vector
+            delta = last_vector if last_vector is not None else total_vector
         total = delta[5]
         if total > 0:
             output = delta[3]
@@ -126,7 +142,7 @@ def _rows_from_events(events, previous=None):
             uncached = max(0, total - output - cache_read - cache_write)
             if uncached + output + cache_read + cache_write > 0:
                 rows.append([timestamp, model, uncached, output, cache_read, cache_write, reasoning])
-        previous = vector
+        previous = total_vector
     return rows, previous
 
 
