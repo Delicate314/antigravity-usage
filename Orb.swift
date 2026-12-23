@@ -145,7 +145,7 @@ class Orb: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigation
             return
         }
         var size = NSSize(width:132,height:132)
-        if action == "expand" { settingsOpen = true; size = NSSize(width:320,height:378) }
+        if action == "expand" { settingsOpen = true; size = NSSize(width:320,height:420) }
         if action == "collapse" { settingsOpen = false }
 
         if let bounds = window.screen?.visibleFrame {
